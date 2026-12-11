@@ -85,4 +85,60 @@ assert.equal(apps[0].txQueue, 1024);
 assert.equal(apps[1].name, "ssh");
 assert.equal(apps[1].conns, 1);
 
+// 8. Test formatBarIpLines
+const ipConnected = ctx.formatBarIpLines("172.28.255.106", "47.154.50.48", true, "wifi");
+assert.equal(ipConnected.privateLine, "󰤨 172.28.255.106");
+assert.equal(ipConnected.publicLine, "󰖟 47.154.50.48");
+assert.equal(ipConnected.netIcon, "󰤨");
+assert.equal(ipConnected.publicIcon, "󰖟");
+
+const ipDisconnected = ctx.formatBarIpLines("", "", false, "ethernet");
+assert.equal(ipDisconnected.privateLine, "󰖪 --");
+assert.equal(ipDisconnected.publicLine, "󰖟 ...");
+
+// 9. Test barLayoutMode across display/speed/orientation combinations
+const layout = (...args) => ({ ...ctx.barLayoutMode(...args) });
+assert.deepEqual(layout("both", "stacked", true, false), {
+  stackIps: true,
+  stackSpeed: true,
+  inlineSpeed: false,
+  useCustom: true
+});
+assert.deepEqual(layout("both", "compact", true, false), {
+  stackIps: true,
+  stackSpeed: false,
+  inlineSpeed: true,
+  useCustom: true
+});
+assert.deepEqual(layout("both", "off", false, false), {
+  stackIps: true,
+  stackSpeed: false,
+  inlineSpeed: false,
+  useCustom: true
+});
+assert.deepEqual(layout("both", "stacked", false, false), {
+  stackIps: true,
+  stackSpeed: false,
+  inlineSpeed: false,
+  useCustom: true
+});
+assert.deepEqual(layout("private", "stacked", true, false), {
+  stackIps: false,
+  stackSpeed: true,
+  inlineSpeed: false,
+  useCustom: true
+});
+assert.deepEqual(layout("public", "compact", true, false), {
+  stackIps: false,
+  stackSpeed: false,
+  inlineSpeed: false,
+  useCustom: false
+});
+assert.deepEqual(layout("both", "stacked", true, true), {
+  stackIps: false,
+  stackSpeed: false,
+  inlineSpeed: false,
+  useCustom: false
+});
+
 console.log("All Model.js unit tests passed!");

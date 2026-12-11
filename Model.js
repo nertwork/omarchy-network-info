@@ -32,6 +32,34 @@ var ipIcon      = "󰩠";
 var appIcon     = "󰏗";
 var speedIcon   = "󰓅";
 
+function formatBarIpLines(privateIp, publicIp, connected, primaryType) {
+    var priv = privateIp ? String(privateIp) : "--";
+    var pub = publicIp ? String(publicIp) : "...";
+    var netIcon = typeIcon(connected ? primaryType : "disconnected");
+    return {
+        privateIp: priv,
+        publicIp: pub,
+        netIcon: netIcon,
+        publicIcon: publicIcon,
+        privateLine: netIcon + " " + priv,
+        publicLine: publicIcon + " " + pub
+    };
+}
+
+function barLayoutMode(displayMode, effectiveSpeedMode, showBarSpeedNow, vertical) {
+    var isVertical = Boolean(vertical);
+    var showSpeed = Boolean(showBarSpeedNow);
+    var stackIps = !isVertical && displayMode === "both";
+    var stackSpeed = !isVertical && showSpeed && effectiveSpeedMode === "stacked";
+    var inlineSpeed = stackIps && showSpeed && !stackSpeed;
+    return {
+        stackIps: stackIps,
+        stackSpeed: stackSpeed,
+        inlineSpeed: inlineSpeed,
+        useCustom: stackIps || stackSpeed
+    };
+}
+
 function sanitizeText(val, maxLen) {
     if (val === undefined || val === null) return "";
     var limit = (typeof maxLen === "number" && maxLen > 0) ? maxLen : 256;

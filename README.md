@@ -9,7 +9,7 @@ Unified network intelligence, IP telemetry, and live bandwidth monitor for the O
 ## Highlights
 
 - **Unified Bar Telemetry** — Combine primary private IPv4, public/egress IPv4, and real-time download/upload throughput in a single status bar widget.
-- **5 Bar Display Modes** — Switch between `both` (Private + Public IP), `private`, `public`, `speed` (dedicated compact speed mode), or `icon`.
+- **5 Bar Display Modes** — Switch between `both` (vertically stacked two-line Private + Public IP layout on horizontal bars to save horizontal space alongside stacked or inline speeds), `private`, `public`, `speed` (dedicated compact speed mode), or `icon`.
 - **5 Bar Speed Modes** — Choose `stacked` (ultra-compact two-line `↓ / ↑` stack), `compact` (`↓1.2M ↑84K`), `active` (dominant direction), `full` (`↓ 1.2 MB/s ↑ 84.0 KB/s`), or `off`.
 - **Event-Driven Instant IP Updates** — Watches Linux kernel netlink events (`ip monitor address route`) to detect interface, VPN, DHCP, or route transitions in real time.
 - **Mirrored Dual-Series Throughput Graph** — Interactive HTML5 Canvas area chart inside the popover with selectable `1M`, `5M`, `15M`, and `30M` windows plus hover crosshair inspection.
@@ -99,7 +99,7 @@ Control the widget from scripts or Hyprland keybindings via `omarchy-shell ipc c
 | **[`nertwork/omarchy-ai-agents`](https://github.com/nertwork/omarchy-ai-agents)** | `nertwork.agents` | Real-time status, rate-limit, and token usage bar panel for AI coding assistants (Claude Code, OpenAI Codex, GitHub Copilot, Grok, Antigravity). |
 | **[`nertwork/omarchy-network-info`](https://github.com/nertwork/omarchy-network-info)** | `nertwork.network-info` | Unified network intelligence, public/LAN IP telemetry, Wi-Fi RSSI, and live interface bandwidth monitor for `omarchy-shell`. |
 | **[`nertwork/omarchy-battery-health`](https://github.com/nertwork/omarchy-battery-health)** | `nertwork.power` | Battery health diagnostics, 80% charge threshold limiting, and real-time power draw analytics for Omarchy laptops. |
-| **[`nertwork/omarchy-drawer`](https://github.com/nertwork/omarchy-drawer)** | `nertwork.drawer` | Foldable status bar drawer container for Omarchy widgets with smooth expand/collapse animations. |
+| **[`nertwork/omarchy-drawer`](https://github.com/nertwork/omarchy-drawer)** *(Archived)* | `nertwork.drawer` | *(Archived — superseded by Omarchy's native `bar.layout.tray` slide-out)* Foldable status bar drawer container for Omarchy widgets with smooth expand/collapse animations. |
 
 ---
 

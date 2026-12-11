@@ -212,7 +212,9 @@ Panel {
 
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
-  readonly property real openPanelIndicatorWidth: button.labelVisible ? button.labelWidth : button.implicitWidth
+  readonly property real openPanelIndicatorWidth: button.labelVisible
+    ? button.labelWidth
+    : (root.useStackedBarLayout ? stackedBarRow.implicitWidth : button.implicitWidth)
 
   function copyToClipboard(val, label) {
     if (!val) return
@@ -532,19 +534,22 @@ Panel {
     }
   }
 
+  readonly property var barIpLines: Model.formatBarIpLines(root.privateIp, root.publicIp, root.connected, root.primaryType)
+  readonly property var barLayout: Model.barLayoutMode(root.displayMode, root.effectiveSpeedMode, root.showBarSpeedNow, root.vertical)
+  readonly property bool useStackedIpLayout: root.barLayout.stackIps
+  readonly property bool useStackedSpeedLayout: root.barLayout.stackSpeed
+  readonly property bool useStackedBarLayout: root.barLayout.useCustom
+  readonly property int stackedFontSize: Math.max(9, Math.round(button.fontSize * 0.68))
+
   readonly property string barBaseText: {
-    var priv = root.privateIp ? root.privateIp : "--"
-    var pub = root.publicIp ? root.publicIp : "..."
-    var netIcon = Model.typeIcon(root.connected ? root.primaryType : "disconnected")
-    var pubIcon = Model.publicIcon
     switch (root.displayMode) {
-      case "private": return netIcon + " " + priv
-      case "public": return pubIcon + " " + pub
-      case "speed": return netIcon
-      case "icon": return netIcon
+      case "private": return root.barIpLines.privateLine
+      case "public": return root.barIpLines.publicLine
+      case "speed": return root.barIpLines.netIcon
+      case "icon": return root.barIpLines.netIcon
       case "both":
       default:
-        return netIcon + " " + priv + "  " + pubIcon + " " + pub
+        return root.barIpLines.privateLine + "  " + root.barIpLines.publicLine
     }
   }
 
@@ -564,8 +569,6 @@ Panel {
     }
   }
 
-  readonly property bool useStackedBarLayout: root.showBarSpeedNow && root.effectiveSpeedMode === "stacked" && !root.vertical
-
   WidgetButton {
     id: button
     anchors.fill: parent
@@ -577,7 +580,7 @@ Panel {
     text: {
       if (root.useStackedBarLayout) return root.barBaseText
       if (root.displayMode === "speed") {
-        return Model.typeIcon(root.connected ? root.primaryType : "disconnected") + (root.barInlineSpeedText ? " " + root.barInlineSpeedText : "")
+        return root.barIpLines.netIcon + (root.barInlineSpeedText ? " " + root.barInlineSpeedText : "")
       }
       return root.barBaseText + (root.barInlineSpeedText ? "  " + root.barInlineSpeedText : "")
     }
@@ -604,8 +607,10 @@ Panel {
       visible: root.useStackedBarLayout
       anchors.centerIn: parent
       spacing: Style.space(6)
+      scale: button.pressScale
 
       Text {
+        visible: !root.useStackedIpLayout
         textFormat: Text.PlainText
         anchors.verticalCenter: parent.verticalCenter
         text: root.barBaseText
@@ -616,6 +621,42 @@ Panel {
       }
 
       Column {
+        visible: root.useStackedIpLayout
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: -2
+
+        Text {
+          textFormat: Text.PlainText
+          text: root.barIpLines.privateLine
+          color: button.foreground
+          font.family: button.fontFamily
+          font.pixelSize: root.stackedFontSize
+          renderType: Text.NativeRendering
+        }
+
+        Text {
+          textFormat: Text.PlainText
+          text: root.barIpLines.publicLine
+          color: Qt.darker(button.foreground, 1.15)
+          font.family: button.fontFamily
+          font.pixelSize: root.stackedFontSize
+          renderType: Text.NativeRendering
+        }
+      }
+
+      Text {
+        visible: root.barLayout.inlineSpeed && root.barInlineSpeedText !== ""
+        textFormat: Text.PlainText
+        anchors.verticalCenter: parent.verticalCenter
+        text: root.barInlineSpeedText
+        color: button.foreground
+        font.family: button.fontFamily
+        font.pixelSize: button.fontSize
+        renderType: Text.NativeRendering
+      }
+
+      Column {
+        visible: root.useStackedSpeedLayout
         anchors.verticalCenter: parent.verticalCenter
         spacing: -2
 
@@ -624,7 +665,7 @@ Panel {
           text: "\u2193" + Model.formatSpeedCompact(root.smoothDown).compact
           color: root.smoothDown >= 1024 ? Commons.Color.accent : button.foreground
           font.family: button.fontFamily
-          font.pixelSize: Math.max(9, Math.round(button.fontSize * 0.68))
+          font.pixelSize: root.stackedFontSize
           font.bold: true
           renderType: Text.NativeRendering
         }
@@ -634,7 +675,7 @@ Panel {
           text: "\u2191" + Model.formatSpeedCompact(root.smoothUp).compact
           color: root.smoothUp >= 1024 ? Commons.Color.accent : Qt.darker(button.foreground, 1.25)
           font.family: button.fontFamily
-          font.pixelSize: Math.max(9, Math.round(button.fontSize * 0.68))
+          font.pixelSize: root.stackedFontSize
           renderType: Text.NativeRendering
         }
       }
